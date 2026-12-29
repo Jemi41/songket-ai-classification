@@ -1,0 +1,7 @@
+{
+  "name": "songked",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "sh tools/build.sh", "start": "python3 -m http.server 8000", "test": "node --test tests/mask.test.mjs" },
+  "devDependencies": { "@tensorflow/tfjs-backend-wasm": "4.22.0", "@tensorflow/tfjs-backend-webgl": "4.22.0", "@tensorflow/tfjs-core": "4.22.0", "esbuild": "^0.25.0" }
+}

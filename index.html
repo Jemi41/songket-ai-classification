@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SongkED: name that songket motif</title>
+<meta name="description" content="Show SongkED a close-up of Terengganu songket and a neural network names the motif, in your browser. A final year project at UTeM by Ahmad Najmi.">
+<meta property="og:title" content="SongkED: name that songket motif">
+<meta property="og:description" content="Show it a close-up of the cloth. A neural network names the motif, in your browser.">
+<meta property="og:image" content="https://jemi41.github.io/songket-ai-classification/media/share.jpg">
+<meta name="theme-color" content="#23105a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hepta-slab.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#check">Skip to the photo check</a>
+
+<header class="hero">
+  <canvas id="cloth" aria-hidden="true"></canvas>
+  <nav aria-label="Main">
+    <a class="name" href="#top">SongkED</a>
+    <a href="#check">Check a photo</a>
+    <a href="#motifs">Motifs</a>
+    <a href="#results">Results</a>
+    <a href="#method">Method</a>
+  </nav>
+  <div class="hero-text" id="top">
+    <h1>Which songket motif is this?</h1>
+    <p>Show SongkED a close-up of the cloth. A neural network trained on Terengganu songket tells you which of eight motifs it sees.</p>
+    <a class="button" href="#check">Check a photo</a>
+  </div>
+  <p id="cloth-label" hidden></p>
+</header>
+
+<main>
+<section id="check" class="check">
+  <h2>Check a photo</h2>
+  <p class="intro">Your photo stays on your device. The network is downloaded once (8 MB) and runs in this browser.</p>
+
+  <div class="bench">
+    <div class="photo-side">
+      <div id="frame" class="frame" tabindex="0" role="group" aria-label="Photo position. Drag to move, use the arrow keys to move and plus or minus to zoom.">
+        <canvas id="photo" width="672" height="672"></canvas>
+        <svg class="guide" viewBox="0 0 100 100" aria-hidden="true"><path d="M36 0H56L96 90V100H4V86Z"/></svg>
+        <div id="empty" class="empty">
+          <p>Fill this square with one motif.</p>
+          <p>Drop a photo here, or choose one of the test photos below.</p>
+        </div>
+      </div>
+      <label class="zoom" hidden>Zoom <input id="zoom" type="range" min="1" max="6" step="0.01" value="1"></label>
+
+      <div class="buttons">
+        <label class="button">Choose a photo<input id="file" type="file" accept="image/*"></label>
+        <label class="button quiet camera">Use the camera<input id="camera" type="file" accept="image/*" capture="environment"></label>
+      </div>
+
+      <fieldset class="shape">
+        <legend>What shape is the motif?</legend>
+        <label><input type="radio" name="shape" value="centred" checked><canvas data-icon="cendawan"></canvas><span>Centred <small>a flower, seed or fruit</small></span></label>
+        <label><input type="radio" name="shape" value="triangle"><canvas data-icon="rebung"></canvas><span>Tall triangle <small>a shoot from the end panel</small></span></label>
+      </fieldset>
+    </div>
+
+    <div class="answer-side" id="answer" aria-live="polite">
+      <div class="waiting">
+        <h3>The answer appears here</h3>
+        <p>Try a test photo first. The network never saw these eight during training, and it gets two of them wrong.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="samples-title">Test photos</h3>
+  <div class="samples" id="samples"></div>
+
+  <div id="deeper" hidden>
+    <div class="seen">
+      <h3>What the network saw</h3>
+      <p>Before the photo reaches the network, SongkED finds the metallic thread and dims the cloth behind it.</p>
+      <div class="strip">
+        <figure><canvas id="s-photo" width="224" height="224"></canvas><figcaption>Your photo at 224 × 224 pixels</figcaption></figure>
+        <figure><canvas id="s-score" width="224" height="224"></canvas><figcaption>Bright or yellow areas score as thread</figcaption></figure>
+        <figure><canvas id="s-mask" width="224" height="224"></canvas><figcaption>The mask: thread kept, cloth removed</figcaption></figure>
+        <figure><canvas id="s-dim" width="224" height="224"></canvas><figcaption>Cloth dimmed by 88%. This goes in.</figcaption></figure>
+        <figure id="heat-figure"><canvas id="s-heat" width="224" height="224"></canvas><figcaption id="heat-text">Working out which pixels mattered</figcaption></figure>
+      </div>
+    </div>
+    <div class="second">
+      <h3>Ask the other four networks</h3>
+      <p>The project trained five. The others score lower on the test photos, but it is interesting to see where they disagree. This downloads about <span id="rest-size"></span> MB.</p>
+      <button class="button" id="ask" type="button">Ask all five</button>
+      <table id="panel" hidden><thead><tr><th scope="col">Network</th><th scope="col">Answer</th><th scope="col">Confidence</th><th scope="col">Time</th></tr></thead><tbody></tbody></table>
+      <p id="vote" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="motifs" class="motifs">
+  <h2>The eight motifs</h2>
+  <p class="intro">Ahmad Najmi redrew each motif in Adobe Illustrator from songket provided by Terengganu Songket. Choose one to weave it.</p>
+  <div class="picker" id="picker" role="tablist" aria-label="Motifs"></div>
+  <article class="motif" id="motif" role="tabpanel" tabindex="0">
+    <canvas id="motif-weave" role="img"></canvas>
+    <div class="motif-text">
+      <h3 id="motif-name"></h3>
+      <p class="english" id="motif-english"></p>
+      <p id="motif-about"></p>
+      <p id="motif-score"></p>
+    </div>
+    <figure><img id="motif-cloth" alt="" loading="lazy"><figcaption>The motif on real cloth</figcaption></figure>
+  </article>
+</section>
+
+<section id="results" class="results">
+  <h2>EfficientNetB0 named 72 of 79 test photos correctly</h2>
+  <p class="intro">Five networks were trained in the same way on the same photos, then tested on 79 they had not seen. Choose a network to see its mistakes.</p>
+  <div class="bars" id="bars" role="radiogroup" aria-label="Network"></div>
+  <div class="matrix-wrap">
+    <div>
+      <h3 id="matrix-title"></h3>
+      <p id="matrix-text"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="matrix-title"><table class="matrix" id="matrix"></table></div>
+    </div>
+    <div>
+      <h3>Some motifs are harder than others</h3>
+      <p>F1-score for each motif, out of 1. It drops when a network misses the motif or sees it where it isn’t.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="F1-score by motif and network"><table class="heat" id="f1"></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="method">
+  <h2>How it was made</h2>
+  <div class="method-grid">
+    <div>
+      <h3>The photos</h3>
+      <p>795 close-ups of songket, 97 to 100 for each motif, taken on visits to weaving centres and craft sources. The Terengganu State Museum Board (Lembaga Muzium Negeri Terengganu) verified the collection.</p>
+      <div class="split" role="img" aria-label="557 photos for training, 159 for validation and 79 for testing">
+        <span style="flex:557"><b>557</b> training</span><span style="flex:159"><b>159</b> validation</span><span style="flex:79"><b>79</b> test</span>
+      </div>
+      <p>Two altered copies of each training photo were added, which made 1,671 images to learn from.</p>
+    </div>
+    <div>
+      <h3>The networks</h3>
+      <p>All five had already learned to recognise everyday objects from ImageNet. Only a new final layer was trained, to tell the eight motifs apart. This is called transfer learning, and it works with far fewer photos.</p>
+      <p>For this website the trained networks were converted to run in a browser. Nothing was retrained.</p>
+    </div>
+    <div class="limits">
+      <h3>What to be careful about</h3>
+      <ul>
+        <li><b>A new photo may do worse than 91%.</b> In the tests, each photo was masked with settings chosen for its known motif, which gives the network a hint. Here the motif is unknown, so you choose the shape instead.</li>
+        <li><b>It always picks one of eight.</b> A different motif, or a photo with no songket in it, still gets an answer.</li>
+        <li><b>79 test photos is a small number.</b> One photo changes the accuracy by more than one point.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <canvas id="hem" aria-hidden="true"></canvas>
+  <div class="foot">
+    <p><b>SongkED</b> is a final year project by Ahmad Najmi bin Mahari at Universiti Teknikal Malaysia Melaka (UTeM), 2026/2027, supervised by Professor Madya Dr Nurulfajar bin Abd Manap.</p>
+    <p>Songket and guidance: Terengganu Songket. Dataset verification: Lembaga Muzium Negeri Terengganu. Motif descriptions follow <a href="#sources">these sources</a>.</p>
+    <p><a href="https://jemi41.github.io/najmi-portfolio/">Najmi’s portfolio</a> <a href="https://github.com/Jemi41/songket-ai-classification/tree/gh-pages">Source code</a></p>
+    <details id="sources"><summary>Sources for the motif descriptions</summary>
+      <ul>
+        <li>N. ‘A. Ahmad Sayuti et al., “A study on songket motifs, familiarity, preferences, and the potential application of generative AI to create innovative cultural product designs.”</li>
+        <li>M. A. Zainal @ Ismail, S. R. Yahaya and N. H. Ahmad, “A comparison of motif designs between Tenun Pahang Diraja and Terengganu songket,” Voice of Academia, 2024.</li>
+        <li>Seni Kraf Tenunan: Motif &amp; Teknik.</li>
+      </ul>
+    </details>
+  </div>
+</footer>
+</body>
+</html>
