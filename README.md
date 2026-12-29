@@ -1,4 +1,4 @@
-# SongkED
+# Songket Motif Classifier
 
 Show it a close-up of Terengganu songket and a neural network names the motif. Final year project by Ahmad Najmi bin Mahari, Universiti Teknikal Malaysia Melaka (UTeM), supervised by Professor Madya Dr Nurulfajar bin Abd Manap.
 

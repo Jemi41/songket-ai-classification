@@ -1,7 +1,7 @@
-import { cloth, band, icon, size, weaveIn } from './weave.js?v=0f802b17';
-import { loom } from './loom.js?v=0f802b17';
-import { SIZE, prepare, resize } from './mask.js?v=0f802b17';
-import { RESULTS } from './results.js?v=0f802b17';
+import { cloth, band, icon, size, weaveIn } from './weave.js?v=502e8055';
+import { loom } from './loom.js?v=502e8055';
+import { SIZE, prepare, resize } from './mask.js?v=502e8055';
+import { RESULTS } from './results.js?v=502e8055';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -46,7 +46,7 @@ function runner(lost) {
   const stop = why => { worker?.terminate(); worker = null; waiting.forEach(w => w.no(new Error(why))); waiting.clear(); lost?.(); };
   const ask = (job, data = {}, progress) => {
     if (!worker) {
-      worker = new Worker(new URL('engine/worker.js?v=0f802b17', import.meta.url));
+      worker = new Worker(new URL('engine/worker.js?v=502e8055', import.meta.url));
       worker.onmessage = ({ data: d }) => {
         const w = waiting.get(d.id); if (!w) return;
         if (d.progress != null) return w.progress?.(d.progress);

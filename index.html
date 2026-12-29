@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SongkED: name that songket motif</title>
-<meta name="description" content="Show SongkED a close-up of Terengganu songket and a neural network names the motif, in your browser. A final year project at UTeM by Ahmad Najmi.">
-<meta property="og:title" content="SongkED: name that songket motif">
+<title>Songket Motif Classifier</title>
+<meta name="description" content="Show it a close-up of Terengganu songket and a neural network names the motif, in your browser. A final year project at UTeM by Ahmad Najmi.">
+<meta property="og:title" content="Songket Motif Classifier">
 <meta property="og:description" content="Show it a close-up of the cloth. A neural network names the motif, in your browser.">
-<meta property="og:image" content="https://jemi41.github.io/songket-ai-classification/media/share.jpg">
+<meta property="og:image" content="https://jemi41.github.io/songket-ai-classification/media/share-classifier.jpg">
 <meta name="theme-color" content="#23105a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/hepta-slab.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=0f802b17">
-<script type="module" src="site.js?v=0f802b17"></script>
+<link rel="stylesheet" href="style.css?v=502e8055">
+<script type="module" src="site.js?v=502e8055"></script>
 </head>
 <body>
 <a class="skip" href="#check">Skip to the photo check</a>
 
 <nav class="bar-nav" aria-label="Main">
-  <a class="name" href="#top">SongkED</a>
+  <a class="name" href="#top">Songket Motif <span>Classifier</span></a>
   <div>
     <a href="#video">Video</a>
     <a href="#check">Check a photo</a>
@@ -36,7 +36,7 @@
   <canvas id="cloth" aria-hidden="true"></canvas>
   <div class="hero-text">
     <h1>Which songket motif is this?</h1>
-    <p>Show SongkED a close-up of the cloth. A neural network trained on Terengganu songket tells you which of eight motifs it sees.</p>
+    <p>Show the classifier a close-up of the cloth. A neural network trained on Terengganu songket tells you which of eight motifs it sees.</p>
     <a class="button" href="#check">Check a photo</a>
     <a class="watch" href="#video">Watch the 1-minute video</a>
   </div>
@@ -45,11 +45,11 @@
 
 <main>
 <section id="video" class="film">
-  <h2>SongkED in one minute</h2>
+  <h2>The project in one minute</h2>
   <p class="intro">Najmi explains what songket is, why this project exists and how it reads a photo.</p>
-  <video controls playsinline preload="none" width="1280" height="720" poster="media/songked-video.jpg" aria-label="SongkED in one minute, a video with English captions">
-    <source src="media/songked-video.mp4" type="video/mp4">
-    <a href="media/songked-video.mp4">Download the video</a>
+  <video controls playsinline preload="none" width="1280" height="720" poster="media/songket-video.jpg" aria-label="The Songket Motif Classifier in one minute, a video with English captions">
+    <source src="media/songket-video.mp4" type="video/mp4">
+    <a href="media/songket-video.mp4">Download the video</a>
   </video>
   <p class="fine">The voice is an AI copy of Najmi’s own voice, made for this video.</p>
   <details>
@@ -59,7 +59,7 @@
     <p>But here’s the problem. Not many people can name them anymore. When they’re gone, the names go too.</p>
     <p>And some look almost the same! Checking by eye is slow, and we don’t know which AI does it best.</p>
     <p>So I set three goals. One, collect songket photos. Two, build a system that names the motif. Three, test five AI models and pick a winner.</p>
-    <p>So how does it work? You give SongkED a photo. It finds the shiny thread and darkens the cloth behind it.</p>
+    <p>So how does it work? You give the classifier a photo. It finds the shiny thread and darkens the cloth behind it.</p>
     <p>Then the AI compares eight motifs and picks the closest one. Cendawan! Nice.</p>
     <p>My best model got 91 percent of the test photos right. Got a songket at home? Try now!</p>
   </details>
@@ -107,7 +107,7 @@
   <div id="deeper" hidden>
     <div class="seen">
       <h3>What the network saw</h3>
-      <p>Before the photo reaches the network, SongkED finds the metallic thread and dims the cloth behind it.</p>
+      <p>Before the photo reaches the network, the classifier finds the metallic thread and dims the cloth behind it.</p>
       <div class="strip">
         <figure><canvas id="s-photo" width="224" height="224"></canvas><figcaption>Your photo at 224 × 224 pixels</figcaption></figure>
         <figure><canvas id="s-score" width="224" height="224"></canvas><figcaption>Bright or yellow areas score as thread</figcaption></figure>
@@ -240,7 +240,7 @@
 <footer>
   <canvas class="band" data-band aria-hidden="true"></canvas>
   <div class="foot">
-    <p><b>SongkED</b> is a final year project by Ahmad Najmi bin Mahari at Universiti Teknikal Malaysia Melaka (UTeM), 2026/2027, supervised by Professor Madya Dr Nurulfajar bin Abd Manap.</p>
+    <p><b>Songket Motif Classifier</b> is a final year project by Ahmad Najmi bin Mahari at Universiti Teknikal Malaysia Melaka (UTeM), 2026/2027, supervised by Professor Madya Dr Nurulfajar bin Abd Manap.</p>
     <p>Songket and guidance: Terengganu Songket. Dataset verification: Lembaga Muzium Negeri Terengganu. Motif descriptions follow <a href="#sources">these sources</a>.</p>
     <p><a href="https://jemi41.github.io/najmi-portfolio/">Najmi’s portfolio</a> <a href="https://github.com/Jemi41/songket-ai-classification/tree/gh-pages">Source code</a></p>
     <details id="sources"><summary>Sources for the motif descriptions</summary>
