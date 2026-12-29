@@ -39,7 +39,7 @@ In these tests the mask settings were chosen from each photo's known motif. On t
 npm start
 ```
 
-Then open http://localhost:8000. To change the code in `src/`, run `npm install` and `npm run build` first. `npm test` checks the photo preparation against OpenCV.
+Then open http://localhost:8000. To change the code in `src/`, run `npm install` and `npm run build` first. Run `python3 tools/stamp.py` before publishing, so visitors do not get old files from their browser's cache. `npm test` checks the photo preparation against OpenCV.
 
 ## Credits
 

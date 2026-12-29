@@ -1,6 +1,6 @@
 // The loom: draw a motif, choose the cloth and thread, and see it repeated.
-import { GRIDS } from './motifs.js';
-import { thread, fit, noise } from './weave.js';
+import { GRIDS } from './motifs.js?v=4ae31523';
+import { thread, fit, noise } from './weave.js?v=4ae31523';
 export const N = 51;
 export const CLOTHS = { Violet: '#23105a', Black: '#17151a', Maroon: '#5a1023', Green: '#0f3d31', Turquoise: '#4f9d9a' };
 export const THREADS = { Gold: ['#f0d27a', '#e3bf58', '#d6ad43', '#c4972f'], Silver: ['#f4f4f6', '#dcdde3', '#c6c8d1', '#adb0bb'], Copper: ['#f0b48c', '#dd9466', '#c87a4b', '#b06538'] };
