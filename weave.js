@@ -1,5 +1,5 @@
 // Draws motifs as gold thread on cloth.
-import { GRIDS } from './motifs.js?v=9e5ca467';
+import { GRIDS } from './motifs.js?v=0f802b17';
 const GOLD = ['#f0d27a', '#e3bf58', '#d6ad43', '#c4972f'];
 export const noise = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 

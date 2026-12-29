@@ -64,11 +64,18 @@ section { padding: clamp(3.5rem, 8vw, 7rem) var(--side); }
 .hero-text p { font-size: clamp(1.1rem, 1.5vw, 1.3rem); max-width: 34ch; margin: 1.3rem 0 1.8rem; }
 .hero .button { background: var(--gold); color: var(--cloth-dark); }
 .hero .button:hover { background: #fff3c4; }
+.hero .watch { display: inline-block; margin: .8rem 0 0 1.2rem; font-weight: 600; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+@media (max-width: 640px) { .hero .watch { display: block; width: fit-content; margin-left: 0; } }
 #cloth-label { position: absolute; margin: 0; transform: translate(-50%, -100%); padding: .2rem .7rem; background: #fff; color: var(--ink); font-weight: 650; border-radius: 3px; pointer-events: none; white-space: nowrap; }
 @media (max-width: 820px) {
   .hero-text { width: auto; padding: calc(3.6rem + clamp(1rem, 4vh, 3rem)) var(--side) 0; }
   .hero-text p { margin: .9rem 0 1.2rem; }
 }
+
+/* Video ------------------------------------------------------------------- */
+.film { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem); }
+.film video { display: block; width: 100%; max-width: max(20rem, min(76rem, (100svh - 15rem) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; background: var(--cloth); }
+.film details { margin-top: .8rem; } .film summary { cursor: pointer; font-weight: 600; width: fit-content; }
 
 /* Check ------------------------------------------------------------------- */
 .check { background: var(--teal); }

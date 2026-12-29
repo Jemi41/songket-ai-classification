@@ -12,8 +12,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/hepta-slab.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9e5ca467">
-<script type="module" src="site.js?v=9e5ca467"></script>
+<link rel="stylesheet" href="style.css?v=0f802b17">
+<script type="module" src="site.js?v=0f802b17"></script>
 </head>
 <body>
 <a class="skip" href="#check">Skip to the photo check</a>
@@ -21,6 +21,7 @@
 <nav class="bar-nav" aria-label="Main">
   <a class="name" href="#top">SongkED</a>
   <div>
+    <a href="#video">Video</a>
     <a href="#check">Check a photo</a>
     <a href="#motifs">Motifs</a>
     <a href="#quiz">Quiz</a>
@@ -37,11 +38,33 @@
     <h1>Which songket motif is this?</h1>
     <p>Show SongkED a close-up of the cloth. A neural network trained on Terengganu songket tells you which of eight motifs it sees.</p>
     <a class="button" href="#check">Check a photo</a>
+    <a class="watch" href="#video">Watch the 1-minute video</a>
   </div>
   <p id="cloth-label" hidden></p>
 </header>
 
 <main>
+<section id="video" class="film">
+  <h2>SongkED in one minute</h2>
+  <p class="intro">Najmi explains what songket is, why this project exists and how it reads a photo.</p>
+  <video controls playsinline preload="none" width="1280" height="720" poster="media/songked-video.jpg" aria-label="SongkED in one minute, a video with English captions">
+    <source src="media/songked-video.mp4" type="video/mp4">
+    <a href="media/songked-video.mp4">Download the video</a>
+  </video>
+  <p class="fine">The voice is an AI copy of Najmi’s own voice, made for this video.</p>
+  <details>
+    <summary>Read what the video says</summary>
+    <p>Hi, I’m Najmi! See this cloth around my waist? It’s called songket, and it’s woven with gold or silver thread.</p>
+    <p>The patterns on songket have names. This one is Cendawan. Yes, that means mushroom.</p>
+    <p>But here’s the problem. Not many people can name them anymore. When they’re gone, the names go too.</p>
+    <p>And some look almost the same! Checking by eye is slow, and we don’t know which AI does it best.</p>
+    <p>So I set three goals. One, collect songket photos. Two, build a system that names the motif. Three, test five AI models and pick a winner.</p>
+    <p>So how does it work? You give SongkED a photo. It finds the shiny thread and darkens the cloth behind it.</p>
+    <p>Then the AI compares eight motifs and picks the closest one. Cendawan! Nice.</p>
+    <p>My best model got 91 percent of the test photos right. Got a songket at home? Try now!</p>
+  </details>
+</section>
+
 <section id="check" class="check">
   <h2>Check a photo</h2>
   <p class="intro">Your photo stays on your device. The network is downloaded once (8 MB) and runs in this browser.</p>
