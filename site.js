@@ -368,7 +368,7 @@ function quiz() {
 
 /* The method, step by step as you scroll ----------------------------------- */
 (async () => {
-  const pic = el('img', { src: 'media/test-cermai.jpg' }); await pic.decode();
+  const pic = el('img', { src: 'media/test-cendawan.jpg' }); await pic.decode();
   const c = el('canvas', { width: pic.naturalWidth, height: pic.naturalHeight }).getContext('2d'); c.drawImage(pic, 0, 0);
   const small = resize(c.getImageData(0, 0, pic.naturalWidth, pic.naturalHeight).data, pic.naturalWidth, pic.naturalHeight), r = prepare(small);
   const layer = get => { const k = el('canvas', { width: SIZE, height: SIZE }), g = k.getContext('2d'), d = g.createImageData(SIZE, SIZE); for (let i = 0; i < SIZE * SIZE; i++) d.data.set([...get(i), 255], i * 4); g.putImageData(d, 0, 0); return k; };
@@ -388,7 +388,7 @@ function quiz() {
     const a = Math.max(0, Math.min(1, (p - 3.3) / .5));
     if (a > 0) {
       g.globalAlpha = a; g.fillStyle = '#e3bf58'; g.fillRect(0, W - 150, W, 150); g.fillStyle = '#1c0d49';
-      g.font = '600 52px "Hepta Slab"'; g.fillText('Bunga Cermai', 34, W - 82); g.font = '500 29px Figtree'; g.fillText('over 99%', 36, W - 36); g.globalAlpha = 1;
+      g.font = '600 52px "Hepta Slab"'; g.fillText('Cendawan', 34, W - 82); g.font = '500 29px Figtree'; g.fillText('over 99%', 36, W - 36); g.globalAlpha = 1;
     }
   }
   addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', () => { was = -1; scroll(); }); document.fonts.ready.then(() => { was = -1; scroll(); });
