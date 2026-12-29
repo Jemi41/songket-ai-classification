@@ -46,7 +46,8 @@ const jobs = {
     const scores = Array.from(await t.data()); t.dispose();
     return { scores, ms: performance.now() - start };
   },
-  async saliency({ name, shape, winner }) {
+  async saliency({ name, shape, winner, photo: from }) {
+    photo = from;
     if (!await tf.setBackend('webgl')) throw new Error('No graphics acceleration');
     try {
       const x = input(shape), t = saliency(nets.get(name), x, winner), map = await t.data();

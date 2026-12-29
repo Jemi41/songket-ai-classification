@@ -26,6 +26,7 @@ In these tests the mask settings were chosen from each photo's known motif. On t
 |---|---|
 | `index.html`, `style.css`, `site.js` | The page |
 | `mask.js` | Photo preparation: resize, find the thread, dim the cloth. Matches the training notebook. |
+| `loom.js` | The drawing loom |
 | `weave.js`, `motifs.js` | Draws the motifs as woven thread, from Najmi's Illustrator drawings |
 | `results.js` | Test results from the training run |
 | `src/` | Runs the networks. `npm run build` bundles it into `engine/`. |

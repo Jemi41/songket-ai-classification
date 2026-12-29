@@ -1,7 +1,7 @@
 // Draws motifs as gold thread on cloth.
 import { GRIDS } from './motifs.js';
 const GOLD = ['#f0d27a', '#e3bf58', '#d6ad43', '#c4972f'];
-const noise = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
+export const noise = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 
 export function thread(c, x, y, s, seed, color) {
   const w = s * .8, h = s * .9;
@@ -45,7 +45,7 @@ export function weaveIn(canvas, key, ms = 900) {
 
 /* The hero: motifs scattered over the cloth, and a band of bamboo shoots along the hem. */
 export function cloth(canvas, label, open) {
-  let spots = [], base, hot = -1, woven = false;
+  let spots = [], base, hot = -1, woven = false, light = null;
   function layout() {
     const W = canvas.clientWidth, H = canvas.clientHeight, wide = W > 820;
     const c = fit(canvas, W, H), art = document.createElement('canvas'), a = fit(art, W, H);
@@ -69,13 +69,24 @@ export function cloth(canvas, label, open) {
       if (x + w * ms > W + 4) continue;
       motif(a, key, x, y, ms); spots.push({ key: key.replace('2', ''), x, y, w: w * ms, h: h * ms, s: ms, art: key, left: x });
     }
-    base = { c, art, W, H }; if (woven) paint();
+    // the same thread, brightly lit; shown only around the light
+    const lit = document.createElement('canvas'), b = fit(lit, W, H); b.drawImage(art, 0, 0, W, H);
+    b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(255,250,225,.82)'; b.fillRect(0, 0, W, H);
+    const spot = document.createElement('canvas'), R = Math.min(230, W * .3); fit(spot, R * 2, R * 2);
+    base = { c, art, W, H, lit, spot, R }; if (woven) paint();
   }
   function paint(from = 0) {
     const { c, art, W, H } = base, d = art.width / W;
     c.clearRect(0, 0, W, H);
     if (from < H) c.drawImage(art, 0, from * d, art.width, art.height - from * d, 0, from, W, H - from);
     if (from > 0) { c.fillStyle = '#7fd0c8'; c.fillRect(0, from - 1.5, W, 1.5); }
+    if (light) {
+      const { lit, spot, R } = base, o = spot.getContext('2d'), g = o.createRadialGradient(R, R, 0, R, R, R);
+      g.addColorStop(0, '#000'); g.addColorStop(.35, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'transparent');
+      o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, R * 2, R * 2); o.drawImage(lit, R - light[0], R - light[1], W, H);
+      o.globalCompositeOperation = 'destination-in'; o.fillStyle = g; o.fillRect(0, 0, R * 2, R * 2);
+      c.drawImage(spot, light[0] - R, light[1] - R, R * 2, R * 2);
+    }
     if (hot >= 0) { const p = spots[hot]; motif(c, p.art || p.key, p.left, p.y, p.s, { color: '#fff3c4' }); }
   }
   layout();
@@ -83,25 +94,52 @@ export function cloth(canvas, label, open) {
     const t0 = performance.now(), ms = 1900;
     requestAnimationFrame(function step(t) {
       const k = Math.min(1, Math.max(0, t - t0) / ms), e = 1 - (1 - k) ** 2.2;
-      paint(base.H * (1 - e)); if (k < 1) requestAnimationFrame(step); else woven = true;
+      paint(base.H * (1 - e)); if (k < 1) requestAnimationFrame(step); else { woven = true; sweep(); }
     });
   }
+  /* When the weaving ends, light crosses the cloth once. After that it follows the pointer. */
+  function sweep() {
+    const t0 = performance.now(), me = sweep.now = {};
+    requestAnimationFrame(function step(t) {
+      if (sweep.now !== me) return;
+      const k = (t - t0) / 1700; light = k < 1 ? [base.W * (k * 1.5 - .25), base.H * (.95 - k * .6)] : null; paint();
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }
+  let due = false;
+  const shine = p => { sweep.now = null; light = p; if (!due) { due = true; requestAnimationFrame(() => { due = false; paint(); }); } };
   let last = canvas.clientWidth;
   new ResizeObserver(() => { if (canvas.clientWidth !== last || Math.abs(canvas.clientHeight - base.H) > 90) { last = canvas.clientWidth; layout(); } }).observe(canvas);
   const at = e => { const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; return spots.findIndex(p => x > p.x - 6 && y > p.y - 6 && x < p.x + p.w + 6 && y < p.y + p.h + 6); };
-  canvas.addEventListener('pointermove', e => {
-    if (!woven || e.pointerType === 'touch') return;
-    const i = at(e); if (i === hot) return;
-    hot = i; paint(); canvas.style.cursor = i < 0 ? '' : 'pointer'; label.hidden = i < 0;
+  canvas.parentElement.addEventListener('pointermove', e => {
+    if (!woven) return;
+    const b = canvas.getBoundingClientRect(); shine([e.clientX - b.left, e.clientY - b.top]);
+    if (e.pointerType === 'touch') return;
+    const i = e.target === canvas ? at(e) : -1; if (i === hot) return;
+    hot = i; canvas.style.cursor = i < 0 ? '' : 'pointer'; label.hidden = i < 0;
     if (i >= 0) { const p = spots[i]; label.textContent = open.name(p.key); label.style.left = Math.min(Math.max(p.x + p.w / 2, 70), base.W - 80) + 'px'; label.style.top = p.y - 8 + 'px'; }
   });
-  canvas.addEventListener('pointerleave', () => { hot = -1; label.hidden = true; if (woven) paint(); });
+  canvas.parentElement.addEventListener('pointerleave', () => { hot = -1; label.hidden = true; if (woven) shine(null); });
   canvas.addEventListener('click', e => { const i = at(e); if (i >= 0) open.go(spots[i].key); });
 }
-export function hem(canvas) {
-  const draw = () => {
-    const W = canvas.clientWidth, H = canvas.clientHeight, c = fit(canvas, W, H), s = H / 17, n = Math.ceil(W / (30 * s));
-    for (let i = 0; i < n; i++) motif(c, i % 2 ? 'peria' : 'cermai', i * 30 * s + (i % 2 ? 3 : 1) * s, i % 2 ? 1 * s : 1 * s, s);
-  };
-  draw(); new ResizeObserver(draw).observe(canvas);
+/* A band of bamboo shoots that is woven as it scrolls into view. */
+export function band(canvas) {
+  let art, W, H, s, done = -1;
+  function layout() {
+    W = canvas.clientWidth; H = canvas.clientHeight; art = document.createElement('canvas');
+    const [w, h] = size('rebung'), a = fit(art, W, H); s = H / (h + 7); fit(canvas, W, H);
+    const step = (w + 4) * s, n = Math.ceil(W / step) + 1;
+    for (let i = 0; i < n; i++) motif(a, 'rebung', (W - n * step) / 2 + i * step + 2 * s, 1, s);
+    for (let x = 0; x < W; x += s) for (const r of [2, 3]) thread(a, x, (h + r) * s + 1, s, noise(x, r));
+    done = -1; scroll();
+  }
+  function scroll() {
+    const top = canvas.getBoundingClientRect().top, k = still() ? 1 : Math.max(0, Math.min(1, (innerHeight * 1.02 - top) / (H + innerHeight * .28)));
+    const from = Math.round(H * (1 - k)); if (from === done) return; done = from;
+    const c = canvas.getContext('2d'), d = art.width / W; c.clearRect(0, 0, W, H);
+    if (from < H) c.drawImage(art, 0, from * d, art.width, art.height - from * d, 0, from, W, H - from);
+    if (from > 0 && from < H) { c.fillStyle = canvas.dataset.weft || '#7fd0c8'; c.fillRect(0, from - 1.5, W, 1.5); }
+  }
+  layout(); addEventListener('scroll', scroll, { passive: true });
+  new ResizeObserver(() => { if (canvas.clientWidth !== W || canvas.clientHeight !== H) layout(); }).observe(canvas);
 }

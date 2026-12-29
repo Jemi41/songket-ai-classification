@@ -18,16 +18,22 @@
 <body>
 <a class="skip" href="#check">Skip to the photo check</a>
 
-<header class="hero">
-  <canvas id="cloth" aria-hidden="true"></canvas>
-  <nav aria-label="Main">
-    <a class="name" href="#top">SongkED</a>
+<nav class="bar-nav" aria-label="Main">
+  <a class="name" href="#top">SongkED</a>
+  <div>
     <a href="#check">Check a photo</a>
     <a href="#motifs">Motifs</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#loom">Loom</a>
     <a href="#results">Results</a>
     <a href="#method">Method</a>
-  </nav>
-  <div class="hero-text" id="top">
+  </div>
+  <i id="weft"></i>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="cloth" aria-hidden="true"></canvas>
+  <div class="hero-text">
     <h1>Which songket motif is this?</h1>
     <p>Show SongkED a close-up of the cloth. A neural network trained on Terengganu songket tells you which of eight motifs it sees.</p>
     <a class="button" href="#check">Check a photo</a>
@@ -97,7 +103,9 @@
   </div>
 </section>
 
-<section id="motifs" class="motifs">
+<canvas class="band" data-band aria-hidden="true"></canvas>
+<div id="motifs" class="track">
+<section class="motifs">
   <h2>The eight motifs</h2>
   <p class="intro">Ahmad Najmi redrew each motif in Adobe Illustrator from songket provided by Terengganu Songket. Choose one to weave it.</p>
   <div class="picker" id="picker" role="tablist" aria-label="Motifs"></div>
@@ -112,6 +120,41 @@
     <figure><img id="motif-cloth" alt="" loading="lazy"><figcaption>The motif on real cloth</figcaption></figure>
   </article>
 </section>
+</div>
+
+<section id="quiz" class="quiz">
+  <h2>Can you beat the network?</h2>
+  <div class="round" id="round">
+    <div class="quiz-start">
+      <p class="intro">Eight photos, one motif each. The network got six of them right. Name them all and see who knows songket better.</p>
+      <button class="button" id="quiz-go" type="button">Start the quiz</button>
+    </div>
+  </div>
+</section>
+
+<section id="loom" class="loom">
+  <h2>Weave your own</h2>
+  <p class="intro">Draw on the loom. Each side mirrors the other, the way many songket motifs are woven.</p>
+  <div class="loom-grid">
+    <div>
+      <canvas id="board" tabindex="0" role="application" aria-label="Loom. Draw with a mouse or finger, or move with the arrow keys and press space to add thread."></canvas>
+      <div class="tools">
+        <label><input type="checkbox" id="mirror" checked> Mirror</label>
+        <label><input type="checkbox" id="eraser"> Remove thread</label>
+        <button type="button" id="undo" disabled>Undo</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </div>
+    <div class="loom-side">
+      <canvas id="length" role="img" aria-label="Your motif repeated across the cloth"></canvas>
+      <fieldset class="swatches" id="cloths"><legend>Cloth</legend></fieldset>
+      <fieldset class="swatches" id="threads"><legend>Thread</legend></fieldset>
+      <button class="button" type="button" id="save">Save as a picture</button>
+    </div>
+  </div>
+  <h3>Start from a motif</h3>
+  <div class="presets" id="presets"></div>
+</section>
 
 <section id="results" class="results">
   <h2>EfficientNetB0 named 72 of 79 test photos correctly</h2>
@@ -122,6 +165,7 @@
       <h3 id="matrix-title"></h3>
       <p id="matrix-text"></p>
       <div class="scroll" tabindex="0" role="region" aria-labelledby="matrix-title"><table class="matrix" id="matrix"></table></div>
+      <div class="pair" id="pair" aria-live="polite"></div>
     </div>
     <div>
       <h3>Some motifs are harder than others</h3>
@@ -132,6 +176,17 @@
 </section>
 
 <section id="method" class="method">
+  <h2>How it works</h2>
+  <div class="story" id="story">
+    <div class="stage"><canvas id="stage" width="672" height="672" role="img" aria-label="A Bunga Cermai photo as it passes through each step"></canvas></div>
+    <ol>
+      <li><h3>A photo comes in</h3><p>It is cropped to a square and shrunk to 224 × 224 pixels, the size the network was trained on.</p></li>
+      <li><h3>Every pixel is scored</h3><p>Metallic thread is brighter and yellower than the cloth. The score is 65% brightness and 35% how far the colour is from the cloth’s.</p></li>
+      <li><h3>Thread is separated from cloth</h3><p>Otsu’s method finds the best cut-off score by itself. Specks and pieces of neighbouring motifs are then removed.</p></li>
+      <li><h3>The cloth is dimmed</h3><p>The thread stays as it was and the cloth drops to 12% of its brightness, so the network looks at the motif and not the fabric colour.</p></li>
+      <li><h3>The network answers</h3><p>EfficientNetB0 gives each of the eight motifs a share of 100%. The biggest share is the answer.</p></li>
+    </ol>
+  </div>
   <h2>How it was made</h2>
   <div class="method-grid">
     <div>
@@ -160,7 +215,7 @@
 </main>
 
 <footer>
-  <canvas id="hem" aria-hidden="true"></canvas>
+  <canvas class="band" data-band aria-hidden="true"></canvas>
   <div class="foot">
     <p><b>SongkED</b> is a final year project by Ahmad Najmi bin Mahari at Universiti Teknikal Malaysia Melaka (UTeM), 2026/2027, supervised by Professor Madya Dr Nurulfajar bin Abd Manap.</p>
     <p>Songket and guidance: Terengganu Songket. Dataset verification: Lembaga Muzium Negeri Terengganu. Motif descriptions follow <a href="#sources">these sources</a>.</p>
